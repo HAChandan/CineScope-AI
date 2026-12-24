@@ -1,0 +1,109 @@
+# Evaluation set for the full graph (Phase B11). Run with:
+#   uv run python scripts/run_evals.py
+#
+# Fields:
+#   question         what the user asks
+#   category         sql | research | combined
+#   expected_agents  workers that must run. Agents not listed are allowed, except that an
+#                    "sql" question must not use research_agent and a "research" question
+#                    must not use sql_agent.
+#   must_contain     facts the final report must include (case-insensitive; thousands
+#                    separators are ignored, so "4892.19" matches "$4,892.19"). A nested
+#                    list means "any of these".
+#
+# Ground truth checked against the database on 2026-12-18 (revenue per store uses the
+# inventory's store, as the sales_by_store view does).
+
+questions:
+  # ---------------- SQL only (6) ----------------
+  - id: sql_film_count
+    category: sql
+    question: How many films are in the database?
+    expected_agents: [sql_agent]
+    must_contain: ["1000"]
+
+  - id: sql_store_revenue
+    category: sql
+    question: What is the total revenue for each store?
+    expected_agents: [sql_agent]
+    must_contain: ["30628.91", "30683.13"]
+
+  - id: sql_top_categories
+    category: sql
+    question: Which 3 film categories earn the most revenue?
+    expected_agents: [sql_agent]
+    must_contain: ["Sports", "Sci-Fi", "Animation", "4892.19"]
+
+  - id: sql_most_rented_film
+    category: sql
+    question: Which film has been rented the most times?
+    expected_agents: [sql_agent]
+    must_contain: ["Bucket Brotherhood", "34"]
+
+  - id: sql_customer_countries
+    category: sql
+    question: Which 3 countries have the most customers?
+    expected_agents: [sql_agent]
+    must_contain: ["India", "China", "United States"]
+
+  - id: sql_top_customer
+    category: sql
+    question: Who is our highest-paying customer and how much have they paid in total?
+    expected_agents: [sql_agent]
+    must_contain: ["Eleanor Hunt", "211.55"]
+
+  # ---------------- Research only (3) ----------------
+  - id: research_streaming_trends
+    category: research
+    question: What are the current trends in the movie streaming industry?
+    expected_agents: [research_agent]
+    must_contain: ["## Sources", "streaming"]
+
+  - id: research_physical_media
+    category: research
+    question: How are physical media rental businesses adapting to streaming?
+    expected_agents: [research_agent]
+    must_contain: ["## Sources", [physical, DVD, Blu-ray, disc]]
+
+  - id: research_subscription_prices
+    category: research
+    question: What do the major streaming services charge per month today?
+    expected_agents: [research_agent]
+    must_contain: ["## Sources", "$"]
+
+  # ---------------- Combined database + web (6) ----------------
+  - id: combined_categories_trending
+    category: combined
+    question: Which film categories earn the most revenue, and are those genres trending in streaming today?
+    expected_agents: [sql_agent, research_agent]
+    must_contain: ["Sports", "4892.19", "## Sources"]
+
+  - id: combined_top_actor
+    category: combined
+    question: Who is our top actor by revenue, and what are they known for today?
+    expected_agents: [sql_agent, research_agent]
+    must_contain: ["Gina Degeneres", "3129.17"]
+
+  - id: combined_rental_price
+    category: combined
+    question: Is our average film rental rate competitive with today's streaming subscription prices?
+    expected_agents: [sql_agent, research_agent]
+    must_contain: ["2.98", "## Sources"]
+
+  - id: combined_store_market
+    category: combined
+    question: Compare our two stores' total revenue, and explain what is happening in the video rental market today.
+    expected_agents: [sql_agent, research_agent]
+    must_contain: ["30628.91", "30683.13", "## Sources"]
+
+  - id: combined_countries_streaming
+    category: combined
+    question: Which country has the most customers, and how popular is streaming in that country today?
+    expected_agents: [sql_agent, research_agent]
+    must_contain: ["India", "60", "## Sources"]
+
+  - id: combined_most_rented_genre
+    category: combined
+    question: What is our most rented film, what genre is it, and how popular is that genre with audiences today?
+    expected_agents: [sql_agent, research_agent]
+    must_contain: ["Bucket Brotherhood", "Travel", "## Sources"]

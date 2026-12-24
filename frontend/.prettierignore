@@ -1,0 +1,5 @@
+dist
+node_modules
+src/components/ui
+src/types/api.ts
+package-lock.json
